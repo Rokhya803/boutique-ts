@@ -1,5 +1,6 @@
 import "./style.css"
-console.log("La boutique démarre");
 import { catalogue } from "./catalogue.ts";
+import { formatPrix } from "./outils.ts";
 
+console.log("La boutique démarre");
 
