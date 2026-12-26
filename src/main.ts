@@ -1,6 +1,6 @@
 import "./style.css"
 import { catalogue } from "./catalogue.ts";
-import { formatPrix, trierProduits, estTri} from "./outils.ts";
+import { formatPrix, trierProduits, estTri, panierVersTexte, texteVersPanier} from "./outils.ts";
 import type { Produit, Tri, Resume } from "./types.ts";
 
 console.log("La boutique démarre");
@@ -16,7 +16,10 @@ import {
   type LignePanier
 } from "./panier";
 
-let panier: LignePanier[] = [];
+let panier: LignePanier[] = texteVersPanier(
+  localStorage.getItem("boutique-panier"),
+  catalogue
+);
 let tri: Tri ="aucun"
 
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
@@ -75,7 +78,10 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 
 function afficherPanier(): void {
   listePanier.innerHTML = "";
-
+localStorage.setItem(
+  "boutique-panier",
+  panierVersTexte(panier)
+);
   panier.forEach((ligne) => {
     listePanier.appendChild(creerLignePanier(ligne));
   });
