@@ -3,7 +3,6 @@ import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
 import type { Produit } from "./types.ts";
 
-
 console.log("La boutique démarre");
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
