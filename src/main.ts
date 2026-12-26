@@ -6,6 +6,7 @@ import type { Produit } from "./types.ts";
 console.log("La boutique démarre");
 import {
   ajouterAuPanier,
+  changerQuantite,
   retirerDuPanier,
   nombreArticles,
   totalPanier,
@@ -18,20 +19,57 @@ let panier: LignePanier[] = [];
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   const li = document.createElement("li");
 
-  li.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)} `;
+  const boutonMoins = document.createElement("button");
+  boutonMoins.textContent = "-";
 
-  const bouton = document.createElement("button");
-  bouton.textContent = "Retirer";
-
-  bouton.addEventListener("click", () => {
-    panier = retirerDuPanier(panier, ligne.produit.id);
+  boutonMoins.addEventListener("click", () => {
+    panier = changerQuantite(panier, ligne.produit.id, -1);
     afficherPanier();
+    afficherCatalogue();
   });
 
-  li.appendChild(bouton);
+  const quantite = document.createElement("span");
+  quantite.textContent = String(ligne.quantite);
+
+  const boutonPlus = document.createElement("button");
+  boutonPlus.textContent = "+";
+  boutonPlus.disabled = ligne.quantite >= ligne.produit.stock;
+
+  boutonPlus.addEventListener("click", () => {
+    panier = changerQuantite(panier, ligne.produit.id, 1);
+    afficherPanier();
+    afficherCatalogue();
+  });
+
+  const nom = document.createElement("span");
+  nom.textContent = ligne.produit.nom;
+
+  const prix = document.createElement("span");
+  prix.textContent = formatPrix(
+    ligne.produit.prix * ligne.quantite
+  );
+
+  const boutonRetirer = document.createElement("button");
+  boutonRetirer.textContent = "Retirer";
+
+  boutonRetirer.addEventListener("click", () => {
+    panier = retirerDuPanier(panier, ligne.produit.id);
+    afficherPanier();
+    afficherCatalogue();
+  });
+
+  li.append(
+    boutonMoins,
+    quantite,
+    boutonPlus,
+    nom,
+    prix,
+    boutonRetirer
+  );
 
   return li;
 }
+
 function afficherPanier(): void {
   listePanier.innerHTML = "";
 
