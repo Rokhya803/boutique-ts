@@ -1,4 +1,4 @@
-import type { Produit } from "./types";
+import type { Produit, Resume } from "./types";
 
 export interface LignePanier {
   produit: Produit;
@@ -80,4 +80,46 @@ export function changerQuantite(
         : ligne
     )
     .filter((ligne) => ligne.quantite > 0);
+}
+
+export const CODE_PROMO = "TERANGA10";
+export const SEUIL_LIVRAISON = 30000;
+export const FRAIS_LIVRAISON = 2000;
+
+
+export const TAUX_REMISE = 10;
+
+export function codeValide(code: string): boolean {
+  return code.trim().toUpperCase() === CODE_PROMO;
+}
+
+export function resumeCommande(
+  panier: LignePanier[],
+  code: string
+): Resume {
+  const sousTotal = panier.reduce(
+    (total, ligne) =>
+      total + ligne.produit.prix * ligne.quantite,
+    0
+  );
+
+  const remise = codeValide(code)
+    ? Math.round(sousTotal * TAUX_REMISE / 100)
+    : 0;
+
+  const apresRemise = sousTotal - remise;
+
+  const livraison =
+    sousTotal === 0
+      ? 0
+      : apresRemise >= SEUIL_LIVRAISON
+        ? 0
+        : FRAIS_LIVRAISON;
+
+  return {
+    sousTotal,
+    remise,
+    livraison,
+    total: apresRemise + livraison
+  };
 }
